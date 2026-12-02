@@ -1,0 +1,6 @@
+# llama.cpp's llama-server with the models of this machine (LLAMA_SERVER_ROS_MODELS, set by the machine's target;
+# default the small development model). Builds with CUDA when the machine's target puts nvcc on the PATH (e.g. hero2).
+- type: ros
+  source:
+    type: git
+    url: https://github.com/tue-robotics/llama_server_ros.git
