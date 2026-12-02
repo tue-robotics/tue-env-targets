@@ -39,6 +39,10 @@
 - type: system
   name: libcudnn9-cuda-12
 
+# Model server for the planner and the VLM tools (models: LLAMA_SERVER_ROS_MODELS in setup)
+- type: target
+  name: ros-llama_server_ros
+
 - type: target
   name: ros-image_recognition_pose_estimation
 
