@@ -23,29 +23,32 @@ then
     tue-install-debug "Installed nvm version: '${installed_version}'"
 fi
 
-if [[ -z ${newest_version} ]]
-then
-    if [[ -n ${installed_version} ]]
-    then
-        tue-install-warning "Could not determine the newest nvm version from '${nvm_repo}', keeping the installed version '${installed_version}'"
-        return 0
-    fi
-    tue-install-error "Could not determine the newest nvm version from '${nvm_repo}'"
-fi
 tue-install-debug "Newest nvm version: '${newest_version}'"
 
-if [[ ! -d ${nvm_dir} ]]
+needs_checkout=false
+if [[ -z ${newest_version} ]]
+then
+    if [[ -z ${installed_version} ]]
+    then
+        tue-install-error "Could not determine the newest nvm version from '${nvm_repo}'"
+    fi
+    tue-install-warning "Could not determine the newest nvm version from '${nvm_repo}', keeping the installed version '${installed_version}'"
+elif [[ ! -d ${nvm_dir} ]]
 then
     tue-install-echo "Installing nvm ${newest_version}"
     tue-install-pipe git clone --quiet "${nvm_repo}" "${nvm_dir}" || tue-install-error "Failed to clone nvm into '${nvm_dir}'"
+    needs_checkout=true
 elif [[ ${installed_version} == "${newest_version}" ]]
 then
     tue-install-debug "The newest version of nvm, '${newest_version}', is already installed"
-    return 0
 else
     tue-install-echo "Updating nvm from '${installed_version:-unknown}' to '${newest_version}'"
     tue-install-pipe git -C "${nvm_dir}" remote set-url origin "${nvm_repo}" || tue-install-error "Failed to set the remote of '${nvm_dir}' to '${nvm_repo}'"
     tue-install-pipe git -C "${nvm_dir}" fetch --quiet --tags origin || tue-install-error "Failed to fetch the nvm tags"
+    needs_checkout=true
 fi
 
-tue-install-pipe git -C "${nvm_dir}" -c advice.detachedHead=false checkout --quiet "${newest_version}" || tue-install-error "Failed to checkout nvm version '${newest_version}'"
+if [[ ${needs_checkout} == true ]]
+then
+    tue-install-pipe git -C "${nvm_dir}" -c advice.detachedHead=false checkout --quiet "${newest_version}" || tue-install-error "Failed to checkout nvm version '${newest_version}'"
+fi
