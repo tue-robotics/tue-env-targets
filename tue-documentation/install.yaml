@@ -1,5 +1,19 @@
+# ROS 1 (focal): catkin_tools_document
 - type: target
-  name: python-catkin-tools-document-pip
+  focal:
+    name: python-catkin-tools-document-pip
+  default:
+    name: null
 
 - type: target
-  name: python-sphinx-rtd-theme-pip
+  focal:
+    name: python-sphinx-rtd-theme-pip
+  default:
+    name: null
+
+# ROS 2: rosdoc2 (pulls in doxygen, graphviz, sphinx, breathe, exhale and sphinx-rtd-theme)
+- type: system
+  focal:
+    name: null
+  default:
+    name: python3-rosdoc2

@@ -2,40 +2,91 @@
 
 DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 
-CATKIN_TOOLS_DOCUMENT_CONFIG_FILE="$DIR"/catkin_tools_document_config.yaml
-export CATKIN_TOOLS_DOCUMENT_CONFIG_FILE
+if [[ "${TUE_ENV_ROS_VERSION}" -eq 1 ]]
+then
+    CATKIN_TOOLS_DOCUMENT_CONFIG_FILE="${DIR}"/catkin_tools_document_config.yaml
+    export CATKIN_TOOLS_DOCUMENT_CONFIG_FILE
 
-# Function to generate doucmentation of current workspace
-function tue-make-documentation
-{
-    if [[ -n "${TUE_ENV_ROS_DISTRO}" ]] && [[ -d "${TUE_ENV_WS_DIR}" ]]
-    then
-        local build_tool=""
-        if [[ -f "${TUE_ENV_WS_DIR}"/build/.built_by ]]
+    # Function to generate documentation of current workspace
+    function tue-make-documentation
+    {
+        if [[ -n "${TUE_ENV_ROS_DISTRO}" ]] && [[ -d "${TUE_ENV_WS_DIR}" ]]
         then
-            build_tool=$(cat "${TUE_ENV_WS_DIR}"/build/.built_by)
+            local build_tool=""
+            if [[ -f "${TUE_ENV_WS_DIR}"/build/.built_by ]]
+            then
+                build_tool=$(cat "${TUE_ENV_WS_DIR}"/build/.built_by)
+            fi
+            case ${build_tool} in
+            'catkin build')
+                /usr/bin/python3 "$(command -v catkin)" document --workspace "${TUE_ENV_WS_DIR}" "$@"
+                ;;
+            '')
+                /usr/bin/python3 "$(command -v catkin)" config --init --mkdirs --workspace "${TUE_ENV_WS_DIR}" --extend /opt/ros/"${TUE_ENV_ROS_DISTRO}" -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCATKIN_ENABLE_TESTING=OFF
+                /usr/bin/python3 "$(command -v catkin)" document --workspace "${TUE_ENV_WS_DIR}" "$@"
+                touch "${TUE_ENV_WS_DIR}"/devel/.catkin # hack to allow overlaying to this ws while being empty
+                ;;
+            *)
+                echo -e "\e[31m${build_tool} is not supported (anymore), use catkin tools\e[0m"
+                return 1
+                ;;
+            esac
         fi
-        case $build_tool in
-        'catkin build')
-            /usr/bin/python3 "$(command -v catkin)" document --workspace "${TUE_ENV_WS_DIR}" "$@"
-            ;;
-        '')
-            /usr/bin/python3 "$(command -v catkin)" config --init --mkdirs --workspace "${TUE_ENV_WS_DIR}" --extend /opt/ros/"${TUE_ENV_ROS_DISTRO}" -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCATKIN_ENABLE_TESTING=OFF
-            /usr/bin/python3 "$(command -v catkin)" document --workspace "${TUE_ENV_WS_DIR}" "$@"
-            touch "${TUE_ENV_WS_DIR}"/devel/.catkin # hack to allow overlaying to this ws while being empty
-            ;;
-        *)
-            echo -e "\e$build_tool is not supported (anymore), use catkin tools\e[0m"
+    }
+else
+    TUE_ENV_DOCUMENTATION_TARGET_DIR="${DIR}"
+    export TUE_ENV_DOCUMENTATION_TARGET_DIR
+
+    # Function to generate documentation of current workspace with rosdoc2, one package at a time.
+    # Accepts colcon package selection arguments, e.g. '--packages-select ed' or '--packages-up-to ed'.
+    function tue-make-documentation
+    {
+        if [[ -z "${TUE_ENV_ROS_DISTRO}" ]] || [[ ! -d "${TUE_ENV_WS_DIR}" ]]
+        then
+            echo -e "\e[31m[tue-make-documentation] No tue-env workspace active\e[0m" >&2
             return 1
-            ;;
-        esac
-    fi
-}
+        fi
+
+        local docs_dir="${TUE_ENV_WS_DIR}"/docs
+        local build_dir="${TUE_ENV_WS_DIR}"/build/docs
+        local all_pkgs selected_pkgs pkg failed=()
+
+        # Topological order, so cross-reference (tag/inventory) files of dependencies exist when a package is built
+        mapfile -t all_pkgs < <(python3 -m colcon list --base-paths "${TUE_ENV_WS_DIR}"/src --topological-order --paths-only)
+        mapfile -t selected_pkgs < <(python3 -m colcon list --base-paths "${TUE_ENV_WS_DIR}"/src --topological-order --paths-only "$@")
+        [[ ${#selected_pkgs[@]} -eq 0 ]] && { echo -e "\e[31m[tue-make-documentation] No packages selected\e[0m" >&2; return 1; }
+
+        mkdir -p "${docs_dir}" "${build_dir}"/logs
+        for pkg in "${selected_pkgs[@]}"
+        do
+            echo -e "\e[1m[tue-make-documentation] $(basename "${pkg}")\e[0m"
+            if ! rosdoc2 build \
+                --package-path "${pkg}" \
+                --output-directory "${docs_dir}" \
+                --cross-reference-directory "${build_dir}"/cross_reference \
+                --doc-build-directory "${build_dir}"/build \
+                --base-url "file://${docs_dir}" \
+                > "${build_dir}/logs/$(basename "${pkg}").log" 2>&1
+            then
+                failed+=("$(basename "${pkg}")")
+                echo -e "\e[31m[tue-make-documentation] Failed, see ${build_dir}/logs/$(basename "${pkg}").log\e[0m" >&2
+            fi
+        done
+
+        /usr/bin/python3 "${TUE_ENV_DOCUMENTATION_TARGET_DIR}"/generate_docs_index.py --logo "${TUE_ENV_DOCUMENTATION_TARGET_DIR}"/techunited.png "${docs_dir}" "${all_pkgs[@]}"
+
+        if [[ ${#failed[@]} -gt 0 ]]
+        then
+            echo -e "\e[31m[tue-make-documentation] Failed packages: ${failed[*]}\e[0m" >&2
+            return 1
+        fi
+    }
+fi
 export -f tue-make-documentation
 
 # Use complete function of tue-make
 complete -F _tue-make tue-make-documentation
 
-# Export docs path to open with desiserd browser
+# Export docs path to open with desired browser
 TUE_ENV_DOCS_PATH="${TUE_ENV_WS_DIR}"/docs/index.html
 export TUE_ENV_DOCS_PATH
