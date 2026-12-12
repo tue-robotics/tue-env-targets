@@ -4,7 +4,7 @@ DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 
 if [[ "${TUE_ENV_ROS_VERSION}" -eq 1 ]]
 then
-    CATKIN_TOOLS_DOCUMENT_CONFIG_FILE="$DIR"/catkin_tools_document_config.yaml
+    CATKIN_TOOLS_DOCUMENT_CONFIG_FILE="${DIR}"/catkin_tools_document_config.yaml
     export CATKIN_TOOLS_DOCUMENT_CONFIG_FILE
 
     # Function to generate documentation of current workspace
@@ -17,7 +17,7 @@ then
             then
                 build_tool=$(cat "${TUE_ENV_WS_DIR}"/build/.built_by)
             fi
-            case $build_tool in
+            case ${build_tool} in
             'catkin build')
                 /usr/bin/python3 "$(command -v catkin)" document --workspace "${TUE_ENV_WS_DIR}" "$@"
                 ;;
@@ -27,14 +27,14 @@ then
                 touch "${TUE_ENV_WS_DIR}"/devel/.catkin # hack to allow overlaying to this ws while being empty
                 ;;
             *)
-                echo -e "\e$build_tool is not supported (anymore), use catkin tools\e[0m"
+                echo -e "\e[31m${build_tool} is not supported (anymore), use catkin tools\e[0m"
                 return 1
                 ;;
             esac
         fi
     }
 else
-    TUE_ENV_DOCUMENTATION_TARGET_DIR="$DIR"
+    TUE_ENV_DOCUMENTATION_TARGET_DIR="${DIR}"
     export TUE_ENV_DOCUMENTATION_TARGET_DIR
 
     # Function to generate documentation of current workspace with rosdoc2, one package at a time.
