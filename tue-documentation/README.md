@@ -4,6 +4,8 @@
 
 On ROS 2, [rosdoc2](https://github.com/ros-infrastructure/rosdoc2) is used, the tool behind [docs.ros.org](https://docs.ros.org). It documents one package at a time: C++ with Doxygen (rendered with Sphinx through Breathe and Exhale), Python with Sphinx autodoc, and messages, services and actions with generated pages. Packages that depend on each other in the workspace link to each other's documentation.
 
+rosdoc2 is installed with pip from a pinned commit of its `main` branch, as the ROS buildfarm does for docs.ros.org. The last release (0.2.1, also on apt) rejects config keys that packages written against `main` use. To update rosdoc2, change the commit in [install.yaml](./install.yaml).
+
 No configuration is needed for the defaults. To customise the documentation of a package, generate a config with `rosdoc2 default_config --package-path <package>` and reference it in the `package.xml`:
 
 ```xml
