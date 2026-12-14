@@ -1,5 +1,12 @@
 - type: ros
-  source:
-    type: git
-    url: https://github.com/tue-robotics/head_ref.git
-    sub-dir: head_ref
+  default:
+    source:
+      type: git
+      url: https://github.com/tue-robotics/head_ref.git
+      sub-dir: head_ref
+  noetic:
+    source:
+      type: git
+      url: https://github.com/tue-robotics/head_ref.git
+      sub-dir: head_ref
+      version: ros1
