@@ -1,4 +1,10 @@
 - type: ros
-  source:
-    type: git
-    url: https://github.com/tue-robotics/grammar_parser.git
+  default:
+    source:
+      type: git
+      url: https://github.com/tue-robotics/grammar_parser.git
+  noetic:
+    source:
+      type: git
+      url: https://github.com/tue-robotics/grammar_parser.git
+      version: ros1
