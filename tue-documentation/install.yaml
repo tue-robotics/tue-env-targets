@@ -1,5 +1,40 @@
+# ROS 1 (focal): catkin_tools_document
 - type: target
-  name: python-catkin-tools-document-pip
+  focal:
+    name: python-catkin-tools-document-pip
+  default:
+    name: null
 
 - type: target
-  name: python-sphinx-rtd-theme-pip
+  focal:
+    name: python-sphinx-rtd-theme-pip
+  default:
+    name: null
+
+# ROS 2: rosdoc2, pinned to a main commit like the ROS buildfarm (docs.ros.org) uses.
+# The 0.2.1 release (apt) rejects config keys that packages written for main use,
+# e.g. doxygen_input_dir and user_doc_dir in orocos_kdl.
+- type: system
+  focal:
+    name: null
+  default:
+    name: doxygen
+
+- type: system
+  focal:
+    name: null
+  default:
+    name: graphviz
+
+# The apt python3-breathe (4.35) breaks with the newer Sphinx that pip installs (9.1, e.g. via sphinx-autoapi)
+- type: pip
+  focal:
+    name: null
+  default:
+    name: breathe>=5
+
+- type: pip
+  focal:
+    name: null
+  default:
+    name: git+https://github.com/ros-infrastructure/rosdoc2.git@c491824726382994703a60e61f0f4b6832565f65
