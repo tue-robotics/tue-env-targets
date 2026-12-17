@@ -1,4 +1,11 @@
 - type: ros
-  source:
-    type: git
-    url: https://github.com/tue-robotics/text_to_speech.git
+  default:
+    source:
+      type: git
+      url: https://github.com/tue-robotics/text_to_speech.git
+      sub-dir: text_to_speech
+  noetic:
+    source:
+      type: git
+      url: https://github.com/tue-robotics/text_to_speech.git
+      version: ros1
