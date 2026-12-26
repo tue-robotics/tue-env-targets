@@ -1,0 +1,8 @@
+- type: ros
+  default:
+    source:
+      type: git
+      url: https://github.com/tue-robotics/node_alive.git
+      sub-dir: node_alive_interfaces
+  noetic:
+    source: null
