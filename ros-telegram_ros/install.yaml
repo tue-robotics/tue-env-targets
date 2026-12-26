@@ -1,4 +1,11 @@
 - type: ros
-  source:
-    type: git
-    url: https://github.com/tue-robotics/telegram_ros.git
+  default:
+    source:
+      type: git
+      url: https://github.com/tue-robotics/telegram_ros.git
+      sub-dir: telegram_ros
+  noetic:
+    source:
+      type: git
+      url: https://github.com/tue-robotics/telegram_ros.git
+      version: ros1
