@@ -1,5 +1,12 @@
 - type: ros
-  source:
-    type: git
-    url: https://github.com/tue-robotics/hmi.git
-    sub-dir: hmi
+  default:
+    source:
+      type: git
+      url: https://github.com/tue-robotics/hmi.git
+      sub-dir: hmi
+  noetic:
+    source:
+      type: git
+      url: https://github.com/tue-robotics/hmi.git
+      sub-dir: hmi
+      version: ros1
