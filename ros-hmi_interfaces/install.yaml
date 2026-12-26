@@ -1,0 +1,8 @@
+- type: ros
+  default:
+    source:
+      type: git
+      url: https://github.com/tue-robotics/hmi.git
+      sub-dir: hmi_interfaces
+  noetic:
+    source: null
