@@ -1,5 +1,12 @@
 - type: ros
-  source:
-    type: git
-    url: https://github.com/tue-robotics/image_recognition.git
-    sub-dir: image_recognition_analysis
+  default:
+    source:
+      type: git
+      url: https://github.com/tue-robotics/image_recognition.git
+      sub-dir: image_recognition_analysis
+  noetic:
+    source:
+      type: git
+      url: https://github.com/tue-robotics/image_recognition.git
+      sub-dir: image_recognition_analysis
+      version: ros1

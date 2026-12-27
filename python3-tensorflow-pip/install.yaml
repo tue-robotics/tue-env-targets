@@ -1,2 +1,14 @@
 - type: pip
-  name: tensorflow
+  default:
+    name: tensorflow
+  # Noble's python3-opencv and cv_bridge are built against Debian's numpy 1.26. tensorflow 2.22 needs the
+  # numpy 2 C API and ml-dtypes 0.6+ pulls in numpy 2, which breaks those modules. tensorflow 2.20 and 2.21
+  # crash when Debian's cv2 (OpenCV 4.6) is imported after them.
+  noble:
+    name: tensorflow<2.20
+
+- type: pip
+  default:
+    name: null
+  noble:
+    name: ml-dtypes<0.6
