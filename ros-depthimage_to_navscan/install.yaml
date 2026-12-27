@@ -1,5 +1,12 @@
 - type: ros
-  source:
-    type: git
-    url: https://github.com/tue-robotics/depthimage_to_navscan.git
-    sub-dir: depthimage_to_navscan
+  default:
+    source:
+      type: git
+      url: https://github.com/tue-robotics/depthimage_to_navscan.git
+      sub-dir: depthimage_to_navscan
+  noetic:
+    source:
+      type: git
+      url: https://github.com/tue-robotics/depthimage_to_navscan.git
+      sub-dir: depthimage_to_navscan
+      version: ros1
